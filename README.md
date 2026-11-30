@@ -169,4 +169,4 @@ AGENTS.md                 # instructions for coding agents working in this repo
 
 ## License
 
-TBD
+MIT. See [LICENSE](LICENSE).
