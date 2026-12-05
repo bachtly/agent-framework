@@ -1,0 +1,10 @@
+name: Setup uv
+description: Install uv with caching and a pinned Python
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+        cache-dependency-glob: uv.lock
+        python-version: "3.12"

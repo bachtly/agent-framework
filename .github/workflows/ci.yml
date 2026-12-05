@@ -1,0 +1,54 @@
+name: CI
+
+# Per-package path filtering is deferred until CI gets slow.
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-uv
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-uv
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-uv
+      - run: uv sync --locked
+      - run: uv run lint-imports
+      - name: deptry (per member)
+        run: |
+          for d in core adapters/* agents/*; do
+            (cd "$d" && uv run --project "$GITHUB_WORKSPACE" deptry .)
+          done
+
+  core-alone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-uv
+      - run: uv sync --locked --package baf-core --no-dev
+      - name: Other members are absent
+        run: "! uv run --package baf-core --no-dev python -c 'import baf_tau2'"
+      - run: uv run --package baf-core --no-dev --with pytest pytest core/tests
