@@ -106,32 +106,39 @@ built on [τ²-Bench](https://github.com/sierra-research/tau2-bench).
 
 ## Planned structure
 
+All packages use the `baf_` prefix and a `src/` layout. Items marked (planned)
+do not exist yet.
+
 ```
-pyproject.toml            # uv workspace
-core/                     # agent-agnostic: release, eval, gates, rollout, guardrails, autonomy, tracing, feedback
+pyproject.toml            # uv workspace root and dev tooling
+core/                     # baf-core (baf_core): agent-agnostic release, eval, gates, rollout, guardrails, autonomy, tracing, feedback
 adapters/
-  tau2/                   # τ²-Bench as eval gate and traffic simulator
-  langfuse/               # tracing and eval backend
-  phoenix/                # alternative tracing and eval backend
-agents/retail-support/    # first reference agent
-  agent/                  # the agent itself
-  prompts/                # versioned prompts
-  policies/               # per-action permissions and output policies
+  tau2/                   # baf-tau2 (baf_tau2): τ²-Bench as eval gate and traffic simulator
+agents/retail-support/    # baf-retail-support (baf_retail_support): first reference agent
+  src/baf_retail_support/ # the agent itself
   tests/                  # unit and integration tests
-  release.yaml            # release manifest
-  evals/{golden/, datasets/, gate.yaml}   # golden set, eval data, gate thresholds
-deploy/                   # deployment config
-.github/workflows/        # reusable CI, called per agent
-docs/new-agent.md         # how to add a new agent
+  prompts/                # versioned prompts (planned)
+  policies/               # per-action permissions and output policies (planned)
+  release.yaml            # release manifest (planned)
+  evals/{golden/, datasets/, gate.yaml}   # golden set, eval data, gate thresholds (planned)
+deploy/                   # deployment config (planned)
+.github/workflows/ci.yml  # single path-filtered CI workflow
+docs/new-agent.md         # how to add a new agent (planned)
+docs/threat-model.md      # attack surfaces and the controls for each
 AGENTS.md                 # instructions for coding agents working in this repo
 ```
 
+Only `adapters/tau2` for now. Langfuse and Phoenix adapters come when needed.
+
 ### How reuse works
 
-- One repo, with an installable `core` and agents next to it.
-- `core/` stays small: interfaces plus gate, release and rollout logic.
+- One repo, with an installable `baf-core` and agents next to it.
+- `core/` stays small: interfaces plus gate, release and rollout logic. It never
+  imports adapters or agents, and CI checks this.
 - Each agent's prompts, golden set and gate settings live inside its own folder,
   so every change to them is reviewed in a pull request.
+- One CI workflow for now. A reusable per-agent workflow comes after a second
+  agent exists.
 - A copyable template is extracted only when a second agent exists. Rule of three:
   avoid premature abstraction.
 
@@ -144,7 +151,8 @@ AGENTS.md                 # instructions for coding agents working in this repo
 | Tracing       | OpenTelemetry GenAI conventions behind one mapping layer, since the spec is not stable yet |
 | Trace backend | Langfuse or Phoenix                                            |
 | Gates         | pytest-based                                                   |
-| Packaging     | uv workspace                                                   |
+| Packaging     | uv workspace, `baf_` packages with src layout                  |
+| Lint and types| ruff, mypy                                                     |
 
 ## Out of scope for now
 

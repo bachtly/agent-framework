@@ -1,0 +1,71 @@
+[project]
+name = "agent-framework"
+version = "0.0.0"
+description = "Workspace root for the agent framework."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["core", "adapters/*", "agents/*"]
+
+[dependency-groups]
+dev = [
+    "deptry>=0.20",
+    "import-linter>=2.0",
+    "mypy>=1.10",
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "baf-core",
+    "baf-tau2",
+    "baf-retail-support",
+]
+
+[tool.uv.sources]
+baf-core = { workspace = true }
+baf-tau2 = { workspace = true }
+baf-retail-support = { workspace = true }
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib --strict-markers -m 'not eval and not live'"
+testpaths = ["core/tests", "adapters/tau2/tests", "agents/retail-support/tests"]
+markers = [
+    "eval: paid or non-deterministic LLM evals",
+    "live: calls real external APIs",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = [
+    "core/src",
+    "core/tests",
+    "adapters/tau2/src",
+    "adapters/tau2/tests",
+    "agents/retail-support/src",
+    "agents/retail-support/tests",
+]
+explicit_package_bases = true
+mypy_path = ["core/src", "adapters/tau2/src", "agents/retail-support/src"]
+
+[tool.importlinter]
+root_packages = ["baf_core", "baf_tau2", "baf_retail_support"]
+
+[[tool.importlinter.contracts]]
+name = "core does not import adapters or agents"
+type = "forbidden"
+source_modules = ["baf_core"]
+forbidden_modules = ["baf_tau2", "baf_retail_support"]
+
+[[tool.importlinter.contracts]]
+name = "adapters do not import agents"
+type = "forbidden"
+source_modules = ["baf_tau2"]
+forbidden_modules = ["baf_retail_support"]
