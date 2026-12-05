@@ -94,6 +94,13 @@ Ship new agents and features with confidence.
 - **Demotion is fast** and automatic.
 - **Deliberately capped:** money-moving and irreversible actions keep a human.
 
+## Threat model
+
+The system assumes the model can be manipulated, not only mistaken. An attack is
+treated as one more cause of errors, handled by the same four layers and enforced
+in code. Security is a concern across all four pillars, not a fifth pillar.
+See [docs/threat-model.md](docs/threat-model.md) (planned).
+
 ## First reference agent
 
 A customer-support agent for the retail domain of
@@ -123,6 +130,7 @@ agents/retail-support/    # first reference agent
 deploy/                   # deployment config
 .github/workflows/        # reusable CI, called per agent
 docs/new-agent.md         # how to add a new agent
+docs/threat-model.md      # attack surfaces and the controls for each
 AGENTS.md                 # instructions for coding agents working in this repo
 ```
 
@@ -163,6 +171,7 @@ AGENTS.md                 # instructions for coding agents working in this repo
 - [ ] Live system components
 - [ ] Eval gate and release manifest
 - [ ] Feedback loop shown end to end once
+- [ ] Threat model and adversarial eval suite
 - [ ] Rollout, with a deliberate bad release caught and rolled back
 - [ ] Autonomy levels
 - [ ] Write-up
