@@ -94,6 +94,13 @@ Ship new agents and features with confidence.
 - **Demotion is fast** and automatic.
 - **Deliberately capped:** money-moving and irreversible actions keep a human.
 
+## Threat model
+
+The system assumes the model can be manipulated, not only mistaken. An attack is
+treated as one more cause of errors, handled by the same four layers and enforced
+in code. Security is a concern across all four pillars, not a fifth pillar.
+See [docs/threat-model.md](docs/threat-model.md) (planned).
+
 ## First reference agent
 
 A customer-support agent for the retail domain of
@@ -171,6 +178,7 @@ Only `adapters/tau2` for now. Langfuse and Phoenix adapters come when needed.
 - [ ] Live system components
 - [ ] Eval gate and release manifest
 - [ ] Feedback loop shown end to end once
+- [ ] Threat model and adversarial eval suite
 - [ ] Rollout, with a deliberate bad release caught and rolled back
 - [ ] Autonomy levels
 - [ ] Write-up
